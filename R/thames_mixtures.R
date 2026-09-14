@@ -20,7 +20,7 @@
 #'                    evaluated on a uniform sample on the posterior ellipsoid
 #' @param max_iters   maximum number of shrinkage iterations
 #' @importFrom Rfast        rowOrder rep_row
-#' @importFrom stats        median
+#' @importFrom stats        median binom.test
 #' @importFrom combinat permn
 #' @importFrom withr with_seed
 #'
@@ -192,6 +192,7 @@ thames_mixtures <- function(logpost,
                             lps_unif=NULL,
                             max_iters=Inf
 ){
+
   if(!is.null(n_samples)){
     sims = sims[1:n_samples,,]
   }
@@ -357,8 +358,6 @@ thames_mixtures <- function(logpost,
       # check if included in permuted A
       theta_hat_total = theta_hat_extended
       inv_sigma_hat_total = inv_sigma_hat_extended
-
-      #I do not use inA because I want to use the (faster) matrix multiplication
       params_centered = sorted_params - t(matrix(rep(theta_hat_total,iters),
                                                  ncol=iters))
       num_inA = num_inA +
@@ -371,8 +370,6 @@ thames_mixtures <- function(logpost,
       shift = c(rep(l,num_var_g))+rep(seq(0,(num_var_g-1)*G,G),each=G)
       theta_hat_total = theta_hat_extended[shift]
       inv_sigma_hat_total = inv_sigma_hat_extended[shift,shift]
-
-      #I do not use inA because I want to use the (faster) matrix multiplication
       params_centered = params - t(matrix(rep(theta_hat_total,iters),
                                           ncol=iters))
       num_inA = num_inA +
@@ -381,43 +378,65 @@ thames_mixtures <- function(logpost,
     }
   }
 
-  # calculate zhat
+  # for numerical reasons
+  series_without_truncation = exp(-(lps-max(lps)))
+  series_with_truncation = series_without_truncation
+  series_with_truncation[num_inA*(lps>limit)==0] = 0
+
+  # calculate zhat without the volume correction
   if(type=="standard"){
-    (log_zhat_inv  = log(mean(exp(-(lps-max(lps)))*num_inA*(lps>limit)))-
+    (log_zhat_inv_without_logcor  = log(mean(series_with_truncation*num_inA))-
        logvolA-max(lps))
   } else{
     # sum is larger for the symmetric estimators, so lfactorial(G) is added
-    (log_zhat_inv  = log(mean(exp(-(lps-max(lps)))*num_inA*(lps>limit)))-
+    (log_zhat_inv_without_logcor  =
+       log(mean(series_with_truncation*num_inA))-
        logvolA-max(lps)-lfactorial(G))
   }
 
   # estimate ar(1) model for lps
-  lp_ar <- ar(exp(-(lps-max(lps)))*num_inA*(lps>limit), order.max=1)
+  lp_ar <- ar(series_with_truncation*num_inA, order.max=1)
   phi <- lp_ar$partialacf[1]
 
   # correct standard error for autocorrelation
-  standard_error <- sd(exp(-lps+max(lps))*num_inA**(lps>limit))/
-    ((1-phi)*sqrt(iters)*mean(exp(-lps+max(lps))*num_inA**(lps>limit)))
+  standard_error_without_logcor <- sd(series_with_truncation*num_inA)/
+    ((1-phi)*sqrt(iters)*mean(series_with_truncation*num_inA))
 
-  # calculate 95% lower bound
-  log_zhat_inv_L <- log_zhat_inv + log(trunc_quantile(0.025,standard_error))
+  # calculate sqrt(95%) lower bound
+  significance_level=1-sqrt(.95)
+  log_zhat_inv_L_without_logcor <- log_zhat_inv_without_logcor +
+    log(trunc_quantile(.05/2,standard_error_without_logcor))
 
-  # calculate 95% upper bound
-  log_zhat_inv_U <- log_zhat_inv + log(trunc_quantile(0.975,standard_error))
+  # calculate sqrt(95%) upper bound
+  log_zhat_inv_U_without_logcor <- log_zhat_inv_without_logcor +
+    log(trunc_quantile(1-.05/2,standard_error_without_logcor))
+
+  # confidence interval of the logarithm of the uniform Monte Carlo sample
+  mc_confidence_interval = stats::binom.test(round(exp(W_c_volB$log_cor)*
+                                                     iters*2),
+                                             iters*2,
+                                             conf.level = sqrt(0.95))$conf.int
+  W_c_volB$log_cor_L = log(mc_confidence_interval[1])
+  W_c_volB$log_cor_U = log(mc_confidence_interval[2])
+
+  # combine the confidence intervals (produces a conservative interval)
+  log_zhat_inv = log_zhat_inv_without_logcor -  W_c_volB$log_cor
+  log_zhat_inv_L = log_zhat_inv_L_without_logcor -  W_c_volB$log_cor_U
+  log_zhat_inv_U = log_zhat_inv_U_without_logcor -  W_c_volB$log_cor_L
 
   return(list(theta_hat = theta_hat,
               sigma_hat = sigma_hat,
               log_det_sigma_hat = log_det_sigma_hat,
               logvolA = logvolA, num_inA = num_inA,
-              log_zhat_inv = log_zhat_inv -  W_c_volB$log_cor,
-              log_zhat_inv_L = log_zhat_inv_L -  W_c_volB$log_cor,
-              log_zhat_inv_U = log_zhat_inv_U -  W_c_volB$log_cor,
+              log_zhat_inv = log_zhat_inv,
+              log_zhat_inv_L = log_zhat_inv_L,
+              log_zhat_inv_U = log_zhat_inv_U,
               alpha=alpha,
               len_perms=length(perms),
               log_cor= W_c_volB$log_cor,
               etas= W_c_volB$param_test,
               graph= W_c_volB$graph,
-              se = standard_error,
+              se = standard_error_without_logcor,
               phi = phi, c_opt = W_c_volB$c_opt,
               d_par = d_par, G=G,
               scaling = W_c_volB$scaling,

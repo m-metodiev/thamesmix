@@ -57,7 +57,7 @@ loglik_gmm <- function(y,sims,G){
 }
 
 # prior
-logprior_gmm_marginal <- function(sims,G) {
+logprior <- function(sims,G) {
   mus = sims[,,1]
   sigma_squs = sims[,,2]
   pis = sims[,,3]
@@ -86,7 +86,7 @@ logposty = function(y,sims){
     mask = (((pis > 0) & (pis[,1]<=1)) & (sigma_squs>0))
   }
     
-  l_total = suppressWarnings(loglik_gmm(y,sims,G)+logprior_gmm_marginal(sims,G))
+  l_total = suppressWarnings(loglik_gmm(y,sims,G)+logprior(sims,G))
   l_total[exp(rowSums(log(mask)))==0] = -Inf
   # browser()
   return(l_total)
@@ -214,7 +214,7 @@ df_margliks = as.data.frame(cbind(-thames.g2$log_zhat_inv,-thames.g3$log_zhat_in
 names(df_margliks) = c("G = 2","G = 3")
 df_margliks
 ```
-It is also possible to plot the overlap graphs and compute the criterion of overlap (co):
+The marginal likelihood is maximised at G=3, which indicates evidence for the Gaussian mixture model with G=3 components. It is also possible to plot the overlap graphs and compute the criterion of overlap (co):
 
 ```{r plot overlap g2 and g3}
 plot(thames.g2$graph)
@@ -223,7 +223,7 @@ df_cos = as.data.frame(cbind(thames.g2$co,thames.g3$co))
 names(df_cos) = c("G = 2","G = 3")
 df_cos
 ```
-This can also be done directly, without computing the THAMES:
+The CO is largest for G=3, which indicates that the mixture components are most distringuishable when G=3. The CO can also be computed directly, without computing the THAMES:
 
 ```{r plot overlap g2 and g3 using overlapgraph function}
 plot(thamesmix::overlapgraph(mcmc.g2)$graph)

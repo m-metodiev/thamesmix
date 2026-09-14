@@ -246,8 +246,7 @@ compute_W_c_volB = function(params,
           graph_and_non_I_set$complexity_limit_estim = factorial(G)
           scaling$non_I_set = scaling$non_I_set[-1]
         }
-        print(c_opt)
-        print(graph_and_non_I_set$complexity_limit_estim)
+        message("radius is too large, decreasing radius ...")
         if((graph_and_non_I_set$complexity_limit_estim>50000)){
           log_cor = -Inf
           if((c_opt<0)|(counter>max_iters)){

@@ -5,24 +5,31 @@ export(compute_nobile_identity)
 export(overlapgraph)
 export(runif_on_sphere)
 export(thames_mixtures)
-importFrom(Rfast,rep_row)
-importFrom(Rfast,rowOrder)
+importFrom(Rfast,
+  rep_row,
+  rowOrder
+)
 importFrom(combinat,permn)
 importFrom(gor,build_cover_greedy)
-importFrom(igraph,graph_from_adjacency_matrix)
-importFrom(igraph,shortest.paths)
+importFrom(igraph,
+  graph_from_adjacency_matrix,
+  shortest.paths
+)
 importFrom(mvtnorm,dmvnorm)
 importFrom(quadprog,solve.QP)
 importFrom(sparsediscrim,solve_chol)
-importFrom(stats,ar)
-importFrom(stats,cov)
-importFrom(stats,dnorm)
-importFrom(stats,median)
-importFrom(stats,pchisq)
-importFrom(stats,pnorm)
-importFrom(stats,qnorm)
-importFrom(stats,rnorm)
-importFrom(stats,runif)
-importFrom(stats,sd)
-importFrom(stats,var)
+importFrom(stats,
+  ar,
+  binom.test,
+  cov,
+  dnorm,
+  median,
+  pchisq,
+  pnorm,
+  qnorm,
+  rnorm,
+  runif,
+  sd,
+  var
+)
 importFrom(withr,with_seed)
