@@ -1,13 +1,8 @@
-## R CMD check results
-
-0 errors | 0 warnings | 0 notes
+# thamesmix 0.1.4
 
 ## Patch
 This is a patch. In this version I have removed the following bugs:
 
-  -   removed the dependency on the uniformly R package
-
-
-Note: this patch is very early after the latest patch. 
-This is because I was recently notified that this package would be archived 
-if I was to not remove the dependency.
+  -   a ** instead of a * was used in the calculation of the confidence 
+      intervals, and the uncertainty due to the Monte Carlo sample had
+      to be added as well.
