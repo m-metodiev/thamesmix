@@ -1,3 +1,11 @@
+# thamesmix 0.1.5
+
+* Corrected the prior probability of an empty component in
+  `compute_nobile_identity()`. The calculation now sums the Dirichlet
+  shapes of all components retained in the smaller model. This changes
+  log marginal likelihood estimates when that sum differs from the shape
+  of the removed component.
+
 # thamesmix 0.1.4
 
 ## Patch

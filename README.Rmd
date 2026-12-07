@@ -24,7 +24,7 @@ Implements the truncated harmonic mean estimator (THAMES)
 
 ## Installation
 
-You can install the development version of regexcite from [GitHub](https://github.com/) with:
+You can install the development version of thamesmix from [GitHub](https://github.com/) with:
       
 ``` r
 # install.packages("devtools")

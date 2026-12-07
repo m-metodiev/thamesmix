@@ -2,37 +2,46 @@
 % Please edit documentation in R/compute_nobile_identity.R
 \name{compute_nobile_identity}
 \alias{compute_nobile_identity}
-\title{Nobile's identity for the marginal likelihood}
+\title{Estimate a mixture's log marginal likelihood using Nobile's identity}
 \usage{
 compute_nobile_identity(logZhatGminus1, p0hat_value, G, dirichlet_vec, n)
 }
 \arguments{
-\item{logZhatGminus1}{estimate of the marginal likelihood for G-1}
+\item{logZhatGminus1}{Estimated natural log marginal likelihood for the
+model with G - 1 components.}
 
-\item{p0hat_value}{estimate of the proportion of empty components}
+\item{p0hat_value}{Estimated posterior probability that the last component
+is empty, on the probability scale, greater than zero and at most one.
+With exchangeable components, it can be estimated by averaging the
+fraction of empty components over posterior allocation draws.}
 
-\item{G}{number of components}
+\item{G}{Number of components in the larger model. Supply the length of
+\code{dirichlet_vec}.}
 
-\item{dirichlet_vec}{hyperparameter-vector of the dirichlet prior}
+\item{dirichlet_vec}{Positive Dirichlet shapes for the G mixture weights,
+with the shape of the component being removed in the last position.}
 
-\item{n}{size of the data}
+\item{n}{Number of observations allocated to the mixture components.}
 }
 \value{
-estimate of the marginal likelihood for G
+Estimated natural log marginal likelihood for the G-component
+  model, \eqn{\log Z_G = \log Z_{G-1} + \log q_0 - \log \hat p_0}.
 }
 \description{
-This function uses the identity from Nobile (2004, 2007) to compute an
-estimate of the marginal likelihood for a mixture model with G components
-given an estimate of the marginal likelihood for a mixture model with G-1
-components and an estimate of the proportion of empty components.
+Recover the log marginal likelihood for a mixture with G components from
+the model with the last component removed. The smaller model must use the
+corresponding prior on the retained components.
+}
+\details{
+Let \eqn{A} be the sum of all Dirichlet shapes and \eqn{B} the
+  sum after dropping the last shape. The prior probability that the last
+  component is empty is \eqn{q_0 = \prod_{i=0}^{n-1}(B+i)/(A+i)}.
+  The function evaluates this on the log scale using log gamma values.
 }
 \examples{
-# computes log marginal likelihood of the Swiss banknote dataset
-# for G=4, given the settings in Metodiev et al. (2025)
-compute_nobile_identity(logZhatGminus1 = -909.49,
-p0hat_value = 1/4,
-dirichlet_vec = rep(1,4),
-n=200)
+# Four-component Swiss banknote example from Metodiev et al. (2025)
+compute_nobile_identity(logZhatGminus1 = -909.49, p0hat_value = 1/4,
+                        G = 4, dirichlet_vec = rep(1, 4), n = 200)
 
 }
 \references{

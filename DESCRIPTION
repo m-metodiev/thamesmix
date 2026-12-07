@@ -1,7 +1,7 @@
 Package: thamesmix
 Type: Package
 Title: Truncated Harmonic Mean Estimator of the Marginal Likelihood for Mixtures
-Version: 0.1.4
+Version: 0.1.5
 Authors@R: 
     c(person(given = "Martin",
     family = "Metodiev",
@@ -42,4 +42,4 @@ Suggests: multimode,
     label.switching,
     LaplacesDemon,
     markdown
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1

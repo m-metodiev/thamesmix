@@ -15,7 +15,7 @@ Perrot-Dockès, Latouche & Raftery (2025) \<arXiv:2504.21812\>.
 
 ## Installation
 
-You can install the development version of regexcite from
+You can install the development version of thamesmix from
 [GitHub](https://github.com/) with:
 
 ``` r
